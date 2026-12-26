@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Paradise — COD Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-neutral-950/90 backdrop-blur border-b border-neutral-800">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+      <a href="#" class="text-xl font-bold tracking-wide">Life Paradise</a>
+      <input id="searchInput" type="text" placeholder="Search products..."
+        class="w-full max-w-xs bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-neutral-500" />
+      <button onclick="toggleCart(true)" class="bg-white text-black px-4 py-2 rounded-lg text-sm font-semibold shrink-0">
+        Cart (<span id="cartCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 py-12">
+    <div class="rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 border border-neutral-800 p-8 md:p-12">
+      <p class="text-xs uppercase tracking-widest text-neutral-400">Cash on Delivery Available</p>
+      <h1 class="text-3xl md:text-5xl font-bold mt-2">Clean Essentials. Fast Delivery.</h1>
+      <p class="text-neutral-300 mt-3 max-w-xl">Apne products add karein, cart mein check karein, aur 1 click mein WhatsApp par COD order bhejein.</p>
+      <div class="mt-6 flex flex-wrap gap-2" id="categoryButtons"></div>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <main class="max-w-6xl mx-auto px-4 pb-16">
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-40 hidden bg-black/70 flex justify-end">
+    <div class="w-full max-w-md bg-neutral-900 h-full p-6 flex flex-col justify-between border-l border-neutral-800">
+      <div>
+        <div class="flex items-center justify-between border-b border-neutral-800 pb-4">
+          <h2 class="text-lg font-bold">Your Cart</h2>
+          <button onclick="toggleCart(false)" class="text-neutral-400 hover:text-white">Close</button>
+        </div>
+        <div id="cartItems" class="mt-4 space-y-3 max-h-[45vh] overflow-y-auto"></div>
+      </div>
+
+      <form id="checkoutForm" class="space-y-3 border-t border-neutral-800 pt-4">
+        <div class="flex justify-between font-bold text-lg">
+          <span>Total (COD)</span>
+          <span>PKR <span id="cartTotal">0</span></span>
+        </div>
+        <input id="custName" required placeholder="Full Name" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-sm" />
+        <input id="custPhone" required placeholder="Phone (03xx...)" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-sm" />
+        <textarea id="custAddress" required rows="2" placeholder="City & Full Address" class="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-sm"></textarea>
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold py-3 rounded-lg">
+          Order on WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "923314440498"; // Apna WhatsApp number (country code ke sath)
+
+    const PRODUCTS = [
+      { id: 1, name: "Classic Black Tee", cat: "Apparel", price: 1890, img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80" },
+      { id: 2, name: "Minimalist Watch", cat: "Accessories", price: 4490, img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80" },
+      { id: 3, name: "Everyday Backpack", cat: "Bags", price: 3690, img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800&q=80" },
+      { id: 4, name: "Matte Sneakers", cat: "Footwear", price: 5990, img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80" }
+    ];
+
+    let activeCat = "All";
+    let cart = [];
+
+    const categories = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+    const catWrap = document.getElementById("categoryButtons");
+    categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.textContent = cat;
+      btn.className = "px-3 py-1.5 rounded-full text-sm border border-neutral-700 hover:bg-white hover:text-black transition";
+      btn.onclick = () => { activeCat = cat; renderProducts(); };
+      catWrap.appendChild(btn);
+    });
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = PRODUCTS.filter(p =>
+        (activeCat === "All" || p.cat === activeCat) &&
+        p.name.toLowerCase().includes(q)
+      );
+      document.getElementById("productsGrid").innerHTML = filtered.map(p => `
+        <div class="bg-neutral-900 border border-neutral-800 rounded-xl overflow-hidden flex flex-col">
+          <img src="${p.img}" alt="${p.name}" class="h-56 w-full object-cover" />
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="text-xs text-neutral-400">${p.cat}</span>
+              <h3 class="font-semibold text-lg mt-0.5">${p.name}</h3>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <span class="font-bold">PKR ${p.price.toLocaleString()}</span>
+              <button onclick="addToCart(${p.id})" class="bg-white text-black px-3 py-1.5 rounded-lg text-sm font-semibold">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty += 1;
+      else {
+        const p = PRODUCTS.find(x => x.id === id);
+        cart.push({ ...p, qty: 1 });
+      }
+      renderCart();
+      toggleCart(true);
+    }
+
+    function changeQty(id, delta) {
+      cart = cart
+        .map(i => i.id === id ? { ...i, qty: i.qty + delta } : i)
+        .filter(i => i.qty > 0);
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = total.toLocaleString();
+      document.getElementById("cartItems").innerHTML = cart.length
+        ? cart.map(i => `
+            <div class="flex items-center justify-between bg-neutral-950 p-3 rounded-lg border border-neutral-800">
+              <div>
+                <p class="font-medium text-sm">${i.name}</p>
+                <p class="text-xs text-neutral-400">PKR ${i.price.toLocaleString()} each</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="changeQty(${i.id}, -1)" class="px-2 py-1 bg-neutral-800 rounded">-</button>
+                <span class="text-sm">${i.qty}</span>
+                <button onclick="changeQty(${i.id}, 1)" class="px-2 py-1 bg-neutral-800 rounded">+</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="text-neutral-500 text-sm">Cart khali hai.</p>`;
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartDrawer").classList.toggle("hidden", !open);
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!cart.length) return alert("Pehle product add karein.");
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const lines = cart.map(i => `- ${i.name} x${i.qty} (PKR ${i.price * i.qty})`).join("%0A");
+      const msg = `*New COD Order*%0AName: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0AAddress: ${encodeURIComponent(address)}%0A%0AItems:%0A${lines}%0A%0ATotal: PKR ${total}`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER923314440498}?text=${msg}`, "_blank");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
